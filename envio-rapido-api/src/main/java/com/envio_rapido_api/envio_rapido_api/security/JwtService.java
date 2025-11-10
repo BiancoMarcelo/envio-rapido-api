@@ -5,6 +5,7 @@ import io.jsonwebtoken.Claims;
 import io.jsonwebtoken.Jwts;
 import io.jsonwebtoken.SignatureAlgorithm;
 import io.jsonwebtoken.security.Keys;
+import org.springframework.security.core.userdetails.UserDetails;
 import org.springframework.stereotype.Service;
 
 import java.security.Key;
@@ -33,9 +34,9 @@ public class JwtService {
         return extrairClaims(token).getSubject();
     }
 
-    public boolean validarToken(String token, Usuario usuario) {
-        String username = obterNomeUsuario(token);
-        return username.equals(usuario.getNomeUsuario()) && !estaExpirado(token);
+    public boolean validarToken(String token, UserDetails userDetails) {
+        final String username = extrairUsername(token);
+        return (username.equals(userDetails.getUsername()) && !estaExpirado(token));
     }
 
     private boolean estaExpirado(String token) {
@@ -48,5 +49,9 @@ public class JwtService {
                 .build()
                 .parseClaimsJws(token)
                 .getBody();
+    }
+
+    public String extrairUsername(String token) {
+        return extrairClaims(token).getSubject();
     }
 }

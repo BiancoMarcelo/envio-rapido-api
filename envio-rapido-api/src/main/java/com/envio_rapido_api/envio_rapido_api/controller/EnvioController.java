@@ -5,6 +5,7 @@ import com.envio_rapido_api.envio_rapido_api.dto.EnvioResponseDTO;
 import com.envio_rapido_api.envio_rapido_api.model.Envio;
 import com.envio_rapido_api.envio_rapido_api.model.Usuario;
 import com.envio_rapido_api.envio_rapido_api.service.EnvioService;
+import jakarta.validation.Valid;
 import org.springframework.boot.autoconfigure.graphql.GraphQlProperties;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
@@ -34,8 +35,9 @@ public class EnvioController {
     }
 
     @PostMapping
-    public ResponseEntity<EnvioResponseDTO> criarNovoEnvio(@RequestBody EnvioRequestDTO dto){
-        return ResponseEntity.status(HttpStatus.CREATED).body(envioService.criarEnvio(dto));
+    public ResponseEntity<EnvioResponseDTO> criarNovoEnvio(@Valid @RequestBody EnvioRequestDTO dto){
+        EnvioResponseDTO response = envioService.criarEnvio(dto);
+        return ResponseEntity.status(HttpStatus.CREATED).body(response);
     }
 
     @PutMapping("/{id}")

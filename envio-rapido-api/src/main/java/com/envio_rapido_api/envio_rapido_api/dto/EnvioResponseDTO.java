@@ -9,9 +9,11 @@ public class EnvioResponseDTO {
     private double larguraCaixa;
     private double alturaCaixa;
     private double comprimentoCaixa;
+    private FreteResponseDTO.FreteInfo frete;
+    private String mensagem;
 
     public EnvioResponseDTO(Long id, String nomeRemetente, String cepOrigem, String cepDestino,
-                            double larguraCaixa, double alturaCaixa, double comprimentoCaixa) {
+                            double larguraCaixa, double alturaCaixa, double comprimentoCaixa, FreteResponseDTO.FreteInfo frete, String mensagem) {
         this.id = id;
         this.nomeRemetente = nomeRemetente;
         this.cepOrigem = cepOrigem;
@@ -19,6 +21,8 @@ public class EnvioResponseDTO {
         this.larguraCaixa = larguraCaixa;
         this.alturaCaixa = alturaCaixa;
         this.comprimentoCaixa = comprimentoCaixa;
+        this.frete = frete;
+        this.mensagem = mensagem;
     }
 
     public EnvioResponseDTO() {
@@ -32,6 +36,22 @@ public class EnvioResponseDTO {
     public double getLarguraCaixa() { return larguraCaixa; }
     public double getAlturaCaixa() { return alturaCaixa; }
     public double getComprimentoCaixa() { return comprimentoCaixa; }
+
+    public FreteResponseDTO.FreteInfo getFrete() {
+        return frete;
+    }
+
+    public void setFrete(FreteResponseDTO.FreteInfo frete) {
+        this.frete = frete;
+    }
+
+    public String getMensagem() {
+        return mensagem;
+    }
+
+    public void setMensagem(String mensagem) {
+        this.mensagem = mensagem;
+    }
 
     public void setId(Long id) {
         this.id = id;

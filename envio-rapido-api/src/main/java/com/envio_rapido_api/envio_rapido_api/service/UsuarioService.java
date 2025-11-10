@@ -18,37 +18,28 @@ import org.springframework.security.core.userdetails.UserDetails;
 import org.springframework.security.core.userdetails.UserDetailsService;
 import org.springframework.security.core.userdetails.UsernameNotFoundException;
 
-import java.util.Optional;
-
 @Service
 public class UsuarioService implements UserDetailsService{
 
     private final UsuarioRepository usuarioRepository;
     private final PasswordEncoder passwordEncoder;
-    private JwtService jwtService;
 
     @Autowired
     public UsuarioService(UsuarioRepository usuarioRepository,
-                          PasswordEncoder passwordEncoder, JwtService jwtService) {
+                          PasswordEncoder passwordEncoder) {
         this.usuarioRepository = usuarioRepository;
         this.passwordEncoder = passwordEncoder;
-        this.jwtService = jwtService;
     }
 
     @Override
     public UserDetails loadUserByUsername(String nomeUsuario) throws UsernameNotFoundException {
-        return usuarioRepository.encontrarPorNomeDeUsuario(nomeUsuario)
+        return usuarioRepository.findByNomeUsuario(nomeUsuario)
                 .orElseThrow(() -> new UsernameNotFoundException("Usuário não encontrado: " + nomeUsuario));
-    }
-
-    public UsuarioService(UsuarioRepository usuarioRepository, PasswordEncoder passwordEncoder) {
-        this.usuarioRepository = usuarioRepository;
-        this.passwordEncoder = passwordEncoder;
     }
 
     public UsuarioResponseDTO criarUsuario(UsuarioRequestDTO dto) {
         String nomePadronizado = dto.getNomeUsuario().toLowerCase();
-        usuarioRepository.encontrarPorNomeDeUsuario(nomePadronizado)
+        usuarioRepository.findByNomeUsuario(nomePadronizado)
                 .ifPresent(u -> {
                     throw new RequisicaoInvalidaException("Usuário já cadastrado");
                 });
@@ -57,12 +48,10 @@ public class UsuarioService implements UserDetailsService{
         usuario.setSenhaUsuario(passwordEncoder.encode(dto.getSenha()));
 
         Usuario usuarioSalvo = usuarioRepository.save(usuario);
-        String gerarToken = jwtService.gerarToken(usuarioSalvo);
 
         UsuarioResponseDTO responseDTO = new UsuarioResponseDTO();
         responseDTO.setId(usuarioSalvo.getId());
         responseDTO.setNomeUsuario(usuarioSalvo.getNomeUsuario());
-        responseDTO.setToken(gerarToken);
 
         return responseDTO;
     }
@@ -70,7 +59,7 @@ public class UsuarioService implements UserDetailsService{
     public Usuario autenticarUsuario(LoginDTO dto) {
         String nomePadronizado = dto.getNomeUsuario().toLowerCase();
 
-        Usuario usuario = usuarioRepository.encontrarPorNomeDeUsuario(nomePadronizado)
+        Usuario usuario = usuarioRepository.findByNomeUsuario(nomePadronizado)
                         .orElseThrow(()-> new UsernameNotFoundException
                                 ("Nome de usuário não encontrado"));
 
@@ -78,15 +67,12 @@ public class UsuarioService implements UserDetailsService{
             throw new RequisicaoInvalidaException("Senha inválida");
 
         }
-        String token = jwtService.gerarToken(usuario);
-
-
-        return usuario;
+               return usuario;
 
     }
 
     public Usuario buscarPorNome(String nomeUsuario) {
-        return usuarioRepository.encontrarPorNomeDeUsuario(nomeUsuario)
+        return usuarioRepository.findByNomeUsuario(nomeUsuario)
                 .orElseThrow(()-> new RecursoNaoEncontradoException("Usuário não encontrado"));
     }
 

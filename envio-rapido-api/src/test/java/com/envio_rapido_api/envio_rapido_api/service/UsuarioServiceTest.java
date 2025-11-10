@@ -6,19 +6,14 @@ import com.envio_rapido_api.envio_rapido_api.exception.RequisicaoInvalidaExcepti
 import com.envio_rapido_api.envio_rapido_api.model.Usuario;
 import com.envio_rapido_api.envio_rapido_api.repository.UsuarioRepository;
 import com.envio_rapido_api.envio_rapido_api.security.JwtService;
-import com.fasterxml.jackson.databind.ObjectMapper;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
 import org.mockito.InjectMocks;
 import org.mockito.Mock;
-import org.mockito.Mockito;
-import org.mockito.MockitoAnnotations;
 import org.mockito.junit.jupiter.MockitoExtension;
-import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.http.MediaType;
 import org.springframework.security.crypto.password.PasswordEncoder;
-import org.springframework.test.web.servlet.MockMvc;
+
 import java.util.Optional;
 import static org.junit.jupiter.api.Assertions.assertNotNull;
 import static org.mockito.ArgumentMatchers.any;
@@ -26,9 +21,6 @@ import static org.junit.jupiter.api.Assertions.*;
 import static org.mockito.Mockito.*;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
-import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
-import com.fasterxml.jackson.databind.ObjectMapper;
-import org.springframework.util.Assert;
 
 @ExtendWith(MockitoExtension.class)
 public class UsuarioServiceTest {
@@ -79,7 +71,7 @@ public class UsuarioServiceTest {
 
         Usuario usuarioModel = requestDTO.toEntity();
 
-        when(usuarioRepository.encontrarPorNomeDeUsuario("marcelo"))
+        when(usuarioRepository.findByNomeUsuario("marcelo"))
                 .thenReturn(Optional.of(usuarioModel));
 
         assertThrows(RequisicaoInvalidaException.class, () -> {
@@ -92,7 +84,7 @@ public class UsuarioServiceTest {
     void deveBuscarUsuarioPorNome() {
         Usuario usuario = new Usuario();
         usuario.setNomeUsuario("marcelo");
-        when(usuarioRepository.encontrarPorNomeDeUsuario("marcelo"))
+        when(usuarioRepository.findByNomeUsuario("marcelo"))
                 .thenReturn(Optional.of(usuario));
 
         Usuario resultado = usuarioService.buscarPorNome("marcelo");

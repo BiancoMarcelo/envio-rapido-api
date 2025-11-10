@@ -1,36 +1,155 @@
 package com.envio_rapido_api.envio_rapido_api.service;
 
-import com.envio_rapido_api.envio_rapido_api.client.MelhorEnvioRequest;
-import org.springframework.http.HttpEntity;
-import org.springframework.http.HttpHeaders;
-import org.springframework.http.MediaType;
-import org.springframework.http.ResponseEntity;
+import com.envio_rapido_api.envio_rapido_api.dto.EnvioRequestDTO;
+import com.envio_rapido_api.envio_rapido_api.dto.FreteResponseDTO;
+import com.fasterxml.jackson.databind.ObjectMapper;
+import org.springframework.beans.factory.annotation.Value;
+import org.springframework.http.*;
 import org.springframework.stereotype.Service;
+import org.springframework.web.client.HttpClientErrorException;
 import org.springframework.web.client.RestTemplate;
 
-import java.util.Collections;
+import java.util.HashMap;
+import java.util.List;
+import java.util.Map;
+import java.util.Objects;
 
 @Service
 public class FreteService {
 
-    private final RestTemplate restTemplate;
+    @Value("${melhorenvio.api.url}")
+    private String melhorEnvioUrl;
 
+    @Value("${melhorenvio.api.token}")
+    private String melhorEnvioToken;
 
-    public FreteService(RestTemplate restTemplate) {
-        this.restTemplate = restTemplate;
+    private boolean cepValido(String cep) {
+        try {
+            RestTemplate restTemplate = new RestTemplate();
+            Map<?, ?> response = restTemplate.getForObject("https://viacep.com.br/ws/" + cep + "/json/", Map.class);
+            return response != null && !response.containsKey("erro");
+        } catch (Exception e) {
+            return false;
+        }
     }
 
-    public String calcularFrete(MelhorEnvioRequest request) {
-        String url ="https://www.melhorenvio.com.br/api/v2/me/shipment/calculate";
+    public FreteResponseDTO calcularFrete(EnvioRequestDTO dto) {
+        FreteResponseDTO response = new FreteResponseDTO();
+        response.setNomeRemetente(dto.getNomeRemetente());
+        response.setCepOrigem(dto.getCepOrigem());
+        response.setCepDestino(dto.getCepDestino());
 
-        HttpHeaders headers = new HttpHeaders();
-        headers.setBearerAuth("eyJ0eXAiOiJKV1QiLCJhbGciOiJSUzI1NiJ9.eyJhdWQiOiI5NTYiLCJqdGkiOiI2NmY2OTI3ZGQ5MzBhODM3Y2Y0YjEyMDlkZmMxODBlZGUwZDgxMjZkMDhmMDFjNjAzYmY3NmE5ZGJkYzgxNDZlODMwYTFlYTliNmY5NmE2NCIsImlhdCI6MTc2MjQ0MDYxMS4wMDM5ODgsIm5iZiI6MTc2MjQ0MDYxMS4wMDM5OSwiZXhwIjoxNzkzOTc2NjEwLjk5MzM4OSwic3ViIjoiYTA0YjAzNTAtMTBmMy00MmVmLTkwNjUtY2NmY2ZlNTAwNmIzIiwic2NvcGVzIjpbImNhcnQtcmVhZCIsImNhcnQtd3JpdGUiLCJjb21wYW5pZXMtcmVhZCIsImNvbXBhbmllcy13cml0ZSIsImNvdXBvbnMtcmVhZCIsImNvdXBvbnMtd3JpdGUiLCJub3RpZmljYXRpb25zLXJlYWQiLCJvcmRlcnMtcmVhZCIsInByb2R1Y3RzLXJlYWQiLCJwcm9kdWN0cy1kZXN0cm95IiwicHJvZHVjdHMtd3JpdGUiLCJwdXJjaGFzZXMtcmVhZCIsInNoaXBwaW5nLWNhbGN1bGF0ZSIsInNoaXBwaW5nLWNhbmNlbCIsInNoaXBwaW5nLWNoZWNrb3V0Iiwic2hpcHBpbmctY29tcGFuaWVzIiwic2hpcHBpbmctZ2VuZXJhdGUiLCJzaGlwcGluZy1wcmV2aWV3Iiwic2hpcHBpbmctcHJpbnQiLCJzaGlwcGluZy1zaGFyZSIsInNoaXBwaW5nLXRyYWNraW5nIiwiZWNvbW1lcmNlLXNoaXBwaW5nIiwidHJhbnNhY3Rpb25zLXJlYWQiLCJ1c2Vycy1yZWFkIiwidXNlcnMtd3JpdGUiLCJ3ZWJob29rcy1yZWFkIiwid2ViaG9va3Mtd3JpdGUiLCJ3ZWJob29rcy1kZWxldGUiLCJ0ZGVhbGVyLXdlYmhvb2siXX0.QXIeZetK_u88tcG8KvC3hIIZroeZ71k6-ebGPEds-VN7PB8VO2-Oh0U84g4rSfAoaXdI4hiiB196IWWxR6eKq2ApFfgotjG3NvonAtZNisEXYOsPdQhpCXtIAS278etrmiXbNOipZNUIzjBhxoA50VaqaqVB1cCTUuLNC_BnGAEtrBb71k8qZB0RUyrquSYEasHYwSMOYbXl8vZhIB9_wb2q5IMWXjvEqnbl6iZsTebBZMAiuHBliLwjefQDLdeCFe76b9iUOsIR50q7zgD_775oab8DGlmXEHtP8c_dti2gSKq29TLBMXHfnQTfU5ggz04U8j1cRJPGWBHmUUsJ3NLH46WAmOIokpBMiGwHmcQ9MRJ3jqqb8Gn7w7TIQMbQpgckNT3MnfEZQOR1Pwf8FYbPa-Avbn-fzpyZQhmfGBvOqMficBEd9zJodTglC_7z7Q7GG9LxdLcM9El1yRf1_5sEqnBbsmiW1ubNqI7Wwq_k9MtevaiUdvG3kOnHRgYehELewddWJsVMiBBV5untDVb6npYv0r8R3RcAg_sIN96_HPPoDX4ii7NH2rSKI1HstGX7AuNR-qSQCmBlbQnw78NieyXQCQ2z1ivV0rutcnYZPG9h1LVtlKVURJM3EA32TuG2AlwcSUOaLre8j1FkhqOm7Y9FEsDHtHcGEt517zI");
-        headers.setContentType(MediaType.APPLICATION_JSON);
-        headers.setAccept(Collections.singletonList(MediaType.APPLICATION_JSON));
+        FreteResponseDTO.FreteInfo info = new FreteResponseDTO.FreteInfo();
 
-        HttpEntity<MelhorEnvioRequest> entity = new HttpEntity<>(request, headers);
+        try {
+            RestTemplate restTemplate = new RestTemplate();
 
-        ResponseEntity<String> response = restTemplate.postForEntity(url, entity, String.class);
-        return response.getBody();
+            String cepOrigem = dto.getCepOrigem().replaceAll("\\D", "");
+            String cepDestino = dto.getCepDestino().replaceAll("\\D", "");
+
+            if (!cepValido(cepOrigem) || !cepValido(cepDestino)) {
+                response.setMensagem("CEP inválido");
+                return response;
+            }
+
+            Map<String, Object> requestBody = new HashMap<>();
+            requestBody.put("from", Map.of("postal_code", cepOrigem));
+            requestBody.put("to", Map.of("postal_code", cepDestino));
+            requestBody.put("services", "1,2");
+
+            Map<String, Object> product = new HashMap<>();
+            product.put("id", "1");
+            product.put("width", dto.getLarguraCaixa());
+            product.put("height", dto.getAlturaCaixa());
+            product.put("length", dto.getComprimentoCaixa());
+            product.put("weight", 0.5);
+            product.put("insurance_value", 100);
+
+            requestBody.put("products", List.of(product));
+
+            HttpHeaders headers = new HttpHeaders();
+            headers.setContentType(MediaType.APPLICATION_JSON);
+            headers.set("Authorization", "Bearer " + melhorEnvioToken);
+
+            HttpEntity<Map<String, Object>> request = new HttpEntity<>(requestBody, headers);
+
+            System.out.println("Enviando requisição para Melhor Envio:");
+            System.out.println("URL: " + melhorEnvioUrl);
+            System.out.println("Headers: " + headers);
+            System.out.println("Body: " + requestBody);
+
+            ResponseEntity<String> result = restTemplate.exchange(
+                    melhorEnvioUrl,
+                    HttpMethod.POST,
+                    request,
+                    String.class
+            );
+
+            ObjectMapper mapper = new ObjectMapper();
+            List<Map<String, Object>> fretes = mapper.readValue(result.getBody(), List.class);
+
+            if (fretes.isEmpty()) {
+                response.setMensagem("Nenhum serviço de frete retornado pelo Melhor Envio.");
+            } else {
+                for (Map<String, Object> freteItem : fretes) {
+                    if (freteItem == null) continue;
+
+                    String serviceName = (String) freteItem.get("name");
+                    String error = (String) freteItem.get("error");
+                    String serviceId = Objects.toString(freteItem.get("id"), "");
+
+                    if (error != null && !error.isEmpty()) {
+                        System.out.println("Serviço " + serviceName + " (ID: " + serviceId + ") com erro: " + error);
+                        if ("1".equals(serviceId) || "PAC".equalsIgnoreCase(serviceName)) {
+                            info.setErroPAC(error);
+                        } else if ("2".equals(serviceId) || "SEDEX".equalsIgnoreCase(serviceName)) {
+                            info.setErroSEDEX(error);
+                        }
+                        continue;
+                    }
+                    if ("1".equals(serviceId) || "PAC".equalsIgnoreCase(serviceName)) {
+                        info.setValorPAC(safeParseDouble(freteItem.get("price")));
+                        info.setPrazoPAC(safeParseInteger(freteItem.get("delivery_time")));
+                    } else if ("2".equals(serviceId) || "SEDEX".equalsIgnoreCase(serviceName)) {
+                        info.setValorSEDEX(safeParseDouble(freteItem.get("price")));
+                        info.setPrazoSEDEX(safeParseInteger(freteItem.get("delivery_time")));
+                    }
+                }
+                response.setMensagem("Cálculo de frete realizado com sucesso.");
+            }
+
+        } catch (HttpClientErrorException e) {
+            System.err.println("ERRO HTTP ao calcular frete: " + e.getStatusCode());
+            System.err.println("Corpo do erro: " + e.getResponseBodyAsString());
+            e.printStackTrace();
+            response.setMensagem("Erro HTTP (" + e.getStatusCode() + ") ao consultar frete: " + e.getResponseBodyAsString());
+        } catch (Exception e) {
+            System.err.println("Erro geral ao calcular frete: " + e.getMessage());
+            e.printStackTrace();
+            response.setMensagem("Erro inesperado ao calcular o frete.");
+        }
+
+        response.setFrete(info);
+        return response;
+    }
+
+
+    private Double safeParseDouble(Object value) {
+        try {
+            return value != null ? Double.parseDouble(value.toString()) : null;
+        } catch (NumberFormatException e) {
+            System.err.println("AVISO: Não foi possível parsear Double do valor: " + value);
+            return null;
+        }
+    }
+
+
+    private Integer safeParseInteger(Object value) {
+        try {
+            return value != null ? Integer.parseInt(value.toString()) : null;
+        } catch (NumberFormatException e) {
+            System.err.println("AVISO: Não foi possível parsear Integer do valor: " + value);
+            return null;
+        }
     }
 }

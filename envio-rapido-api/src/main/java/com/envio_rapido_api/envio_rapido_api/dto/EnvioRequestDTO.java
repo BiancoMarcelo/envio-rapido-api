@@ -1,14 +1,30 @@
 package com.envio_rapido_api.envio_rapido_api.dto;
 
+import jakarta.validation.constraints.NotBlank;
+import jakarta.validation.constraints.NotNull;
+
 public class EnvioRequestDTO {
 
+    @NotBlank(message = "O nome do remetente é obrigatório")
     private String nomeRemetente;
+
+    @NotBlank(message = "O endereço é obrigatório")
     private String endereco;
+
+    @NotBlank(message = "O CEP de origem é obrigatório")
     private String cepOrigem;
+
+    @NotBlank(message = "O CEP de destino é obrigatório")
     private String cepDestino;
-    private double larguraCaixa;
-    private double alturaCaixa;
-    private double comprimentoCaixa;
+
+    @NotNull(message = "A largura da caixa é obrigatório")
+    private Double larguraCaixa;
+
+    @NotNull(message = "A altura da caixa é obrigatória")
+    private Double alturaCaixa;
+
+    @NotNull(message = "O comprimento da caixa é obrigatório")
+    private Double comprimentoCaixa;
 
     public String getNomeRemetente() { return nomeRemetente; }
     public void setNomeRemetente(String nomeRemetente) { this.nomeRemetente = nomeRemetente; }

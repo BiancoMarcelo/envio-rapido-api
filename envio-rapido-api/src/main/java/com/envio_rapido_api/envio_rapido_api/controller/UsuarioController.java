@@ -29,6 +29,12 @@ public class UsuarioController {
     @PostMapping("/register")
     public ResponseEntity<UsuarioResponseDTO> cadastrarUsuario(@RequestBody UsuarioRequestDTO dto) {
         UsuarioResponseDTO responseDTO = usuarioService.criarUsuario(dto);
+
+        Usuario usuarioTemp = new Usuario();
+        usuarioTemp.setNomeUsuario(responseDTO.getNomeUsuario());
+        String token = jwtService.gerarToken(usuarioTemp);
+        responseDTO.setToken(token);
+
         return ResponseEntity.status(HttpStatus.CREATED).body(responseDTO);
     }
 
@@ -39,4 +45,6 @@ public class UsuarioController {
 
         return ResponseEntity.ok(new TokenDTO(token));
     }
+
+
 }

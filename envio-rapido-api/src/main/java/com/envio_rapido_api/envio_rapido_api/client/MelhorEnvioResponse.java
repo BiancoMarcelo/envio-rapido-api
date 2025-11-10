@@ -9,8 +9,9 @@ public class MelhorEnvioResponse {
     private String name;
     private String price;
     private String currency;
-    private int delivery_time;
+    private Integer delivery_time;
     private Company company;
+    private String error;
 
     @JsonIgnoreProperties(ignoreUnknown = true)
     public static class Company {
@@ -41,6 +42,14 @@ public class MelhorEnvioResponse {
         public void setPicture(String picture) {
             this.picture = picture;
         }
+    }
+
+    public String getError() {
+        return error;
+    }
+
+    public void setError(String error) {
+        this.error = error;
     }
 
     public Long getId() {
@@ -75,11 +84,11 @@ public class MelhorEnvioResponse {
         this.currency = currency;
     }
 
-    public int getDelivery_time() {
+    public Integer getDelivery_time() {
         return delivery_time;
     }
 
-    public void setDelivery_time(int delivery_time) {
+    public void setDelivery_time(Integer delivery_time) {
         this.delivery_time = delivery_time;
     }
 
