@@ -17,11 +17,17 @@ import java.util.Objects;
 @Service
 public class FreteService {
 
+    private final FretePublisher fretePublisher;
+
     @Value("${melhorenvio.api.url}")
     private String melhorEnvioUrl;
 
     @Value("${melhorenvio.api.token}")
     private String melhorEnvioToken;
+
+    public FreteService(FretePublisher fretePublisher) {
+        this.fretePublisher = fretePublisher;
+    }
 
     private boolean cepValido(String cep) {
         try {
@@ -125,6 +131,9 @@ public class FreteService {
         }
 
         response.setFrete(info);
+        if (response.getFrete() != null) {
+            fretePublisher.publicarMensagem(response);
+        }
         return response;
     }
 

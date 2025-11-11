@@ -61,8 +61,12 @@ public class EnvioService {
 
             Envio envio = modelMapper.map(dto, Envio.class);
             envio.setUsuario(usuarioLogado);
-            Envio salvo = envioRepository.save(envio);
+            envio.setPrazoPAC(freteResponse.getFrete().getPrazoPAC());
+            envio.setValorPAC(freteResponse.getFrete().getValorPAC());
+            envio.setPrazoSEDEX(freteResponse.getFrete().getPrazoSEDEX());
+            envio.setValorSEDEX(freteResponse.getFrete().getValorSEDEX());
 
+            Envio salvo = envioRepository.save(envio);
             response = modelMapper.map(salvo, EnvioResponseDTO.class);
             response.setFrete(freteResponse.getFrete());
             response.setMensagem(

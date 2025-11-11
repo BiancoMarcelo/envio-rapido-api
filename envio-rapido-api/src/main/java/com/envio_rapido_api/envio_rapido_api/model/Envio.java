@@ -20,6 +20,10 @@ public class Envio {
     private double larguraCaixa;
     private double alturaCaixa;
     private double comprimentoCaixa;
+    private Double valorPAC;
+    private Integer prazoPAC;
+    private Double valorSEDEX;
+    private Integer prazoSEDEX;
 
     public Envio() {
 
@@ -101,7 +105,37 @@ public class Envio {
         this.comprimentoCaixa = comprimentoCaixa;
     }
 
+    public Double getValorPAC() {
+        return valorPAC;
+    }
 
+    public void setValorPAC(Double valorPAC) {
+        this.valorPAC = valorPAC;
+    }
+
+    public Integer getPrazoPAC() {
+        return prazoPAC;
+    }
+
+    public void setPrazoPAC(Integer prazoPAC) {
+        this.prazoPAC = prazoPAC;
+    }
+
+    public Double getValorSEDEX() {
+        return valorSEDEX;
+    }
+
+    public void setValorSEDEX(Double valorSEDEX) {
+        this.valorSEDEX = valorSEDEX;
+    }
+
+    public Integer getPrazoSEDEX() {
+        return prazoSEDEX;
+    }
+
+    public void setPrazoSEDEX(Integer prazoSEDEX) {
+        this.prazoSEDEX = prazoSEDEX;
+    }
 }
 
 
