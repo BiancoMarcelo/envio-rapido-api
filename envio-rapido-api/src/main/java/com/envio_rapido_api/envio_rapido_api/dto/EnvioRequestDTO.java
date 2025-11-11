@@ -8,7 +8,7 @@ public class EnvioRequestDTO {
     @NotBlank(message = "O nome do remetente é obrigatório")
     private String nomeRemetente;
 
-    @NotBlank(message = "O endereço é obrigatório")
+
     private String endereco;
 
     @NotBlank(message = "O CEP de origem é obrigatório")

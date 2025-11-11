@@ -73,12 +73,7 @@ public class FreteService {
 
             HttpEntity<Map<String, Object>> request = new HttpEntity<>(requestBody, headers);
 
-            System.out.println("Enviando requisição para Melhor Envio:");
-            System.out.println("URL: " + melhorEnvioUrl);
-            System.out.println("Headers: " + headers);
-            System.out.println("Body: " + requestBody);
-
-            ResponseEntity<String> result = restTemplate.exchange(
+                    ResponseEntity<String> result = restTemplate.exchange(
                     melhorEnvioUrl,
                     HttpMethod.POST,
                     request,
