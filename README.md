@@ -1,93 +1,168 @@
-# envio-rapido-api
+#Envio Rápido API - Cadastro e Cálculo de Frete via APIs Externas
+
+API REST desenvolvida em Java Spring Boot, realiza o cálculo de frete utilizando a API do Melhor Envio, 
+armazenando os dados de envio e usuário em um banco de dados MySQL, com integração ao RabbitMQ
+para publicação de mensagens de confirmação de cálculo de frete.
 
 
+##Tecnologias e dependências principais
 
-## Getting started
+###Framework Principal
+- Java: 21
 
-To make it easy for you to get started with GitLab, here's a list of recommended next steps.
+###Spring Framework - Starters
+-spring-boot-starter-data-jpa: 3.5.7 - Persistência de dados com JPA/Hibernate
+-spring-boot-starter-security: 3.5.7 - Segurança e autenticação
+-spring-boot-starter-validation: 3.5.7 - Validação de dados com Bean Validation
+-spring-boot-starter-web: 3.5.7 - API REST com Spring MVC
+-spring-boot-starter-amqp: 3.5.7 - Mensageria com RabbitMQ
 
-Already a pro? Just edit this README.md and make it your own. Want to make it easy? [Use the template at the bottom](#editing-this-readme)!
+###Segurança e Autenticação (JWT)
+-java-jwt (Auth0): 4.5.0 - Biblioteca para trabalhar com JWT
+-jjwt-api: 0.11.5 - API do JSON Web Token
+-jjwt-impl: 0.11.5 - Implementação do JWT
+-jjwt-jackson: 0.11.5 - Integração JWT com Jackson
 
-## Add your files
+###Banco de Dados
+-mysql-connector-j: (versão gerenciada pelo Spring Boot) - Driver MySQL para produção
+-h2: (versão gerenciada pelo Spring Boot) - Banco de dados em memória para testes
 
-- [ ] [Create](https://docs.gitlab.com/ee/user/project/repository/web_editor.html#create-a-file) or [upload](https://docs.gitlab.com/ee/user/project/repository/web_editor.html#upload-a-file) files
-- [ ] [Add files using the command line](https://docs.gitlab.com/topics/git/add_files/#add-files-to-a-git-repository) or push an existing Git repository with the following command:
+###Mensageria
+-amqp-client (RabbitMQ): 5.27.1 - Cliente AMQP para RabbitMQ
 
-```
-cd existing_repo
-git remote add origin https://git.gft.com/meih/envio-rapido-api.git
-git branch -M main
-git push -uf origin main
-```
+###Utilitários
+-modelmapper: 3.2.0 - Mapeamento automático entre objetos (DTOs e Entities)
 
-## Integrate with your tools
+###Documentação
+-springdoc-openapi-starter-webmvc-ui: 2.8.13 - Geração automática de documentação OpenAPI/Swagger
 
-- [ ] [Set up project integrations](https://git.gft.com/meih/envio-rapido-api/-/settings/integrations)
+###Testes
+-spring-boot-starter-test: 3.5.7 - Ferramentas de teste (JUnit, Mockito, etc.)
+-spring-security-test: (versão gerenciada) - Testes para Spring Security
+-mockito-core: 5.12.0 - Framework de mock
+-mockito-junit-jupiter: 5.12.0 - Integração Mockito com JUnit 5
 
-## Collaborate with your team
+###Cobertura de Código
+-jacoco-maven-plugin: 0.8.11 - Análise de cobertura de testes
 
-- [ ] [Invite team members and collaborators](https://docs.gitlab.com/ee/user/project/members/)
-- [ ] [Create a new merge request](https://docs.gitlab.com/ee/user/project/merge_requests/creating_merge_requests.html)
-- [ ] [Automatically close issues from merge requests](https://docs.gitlab.com/ee/user/project/issues/managing_issues.html#closing-issues-automatically)
-- [ ] [Enable merge request approvals](https://docs.gitlab.com/ee/user/project/merge_requests/approvals/)
-- [ ] [Set auto-merge](https://docs.gitlab.com/user/project/merge_requests/auto_merge/)
+###Desenvolvimento
+-spring-boot-devtools: 3.5.7 - Hot reload e ferramentas de desenvolvimento
 
-## Test and Deploy
+##Arquitetura e estrutura de pacotes
 
-Use the built-in continuous integration in GitLab.
+client/
+	Integração com APIs externas (ex: API do Melhor Envio para cálculo de frete)
 
-- [ ] [Get started with GitLab CI/CD](https://docs.gitlab.com/ee/ci/quick_start/)
-- [ ] [Analyze your code for known vulnerabilities with Static Application Security Testing (SAST)](https://docs.gitlab.com/ee/user/application_security/sast/)
-- [ ] [Deploy to Kubernetes, Amazon EC2, or Amazon ECS using Auto Deploy](https://docs.gitlab.com/ee/topics/autodevops/requirements.html)
-- [ ] [Use pull-based deployments for improved Kubernetes management](https://docs.gitlab.com/ee/user/clusters/agent/)
-- [ ] [Set up protected environments](https://docs.gitlab.com/ee/ci/environments/protected_environments.html)
+config/
+	Configurações da aplicação
+    • SecurityConfig -> configuração de segurança e filtros JWT
+    • RabbitMQConfig -> configuração de filas e exchanges
+    • SwaggerConfig -> documentação OpenAPI/Swagger
+    • ModelMapperConfig -> mapeamento de objetos (DTO <-> Entity)
 
-***
+controller/
+	Camada de controle - endpoints REST
+    • EnvioController -> CRUD de envios
+    • UsuarioController -> gerenciamento de usuários
+    • AuthController -> login e registro
 
-# Editing this README
+dto/
+	Data Transfer Objects - objetos de transferência
+	• EnvioDTO -> dados de entrada/saída de envios
+	• UsuarioDTO -> dados do usuário sem informações sensíveis
+	• LoginRequestDTO -> credenciais de login
+	• LoginResponseDTO -> token JWT de resposta
 
-When you're ready to make this README your own, just edit this file and use the handy template below (or feel free to structure it however you want - this is just a starting point!). Thanks to [makeareadme.com](https://www.makeareadme.com/) for this template.
+exception/
+	Tratamento de exceções
+	• GlobalExceptionHandler -> captura e trata erros globalmente
+	• CustomExceptions -> exceções personalizadas do negócio
 
-## Suggestions for a good README
+filter/
+	Filtros HTTP
+	• JwtAuthenticationFilter -> intercepta requisições e valida tokens JWT
 
-Every project is different, so consider which of these sections apply to yours. The sections used in the template are suggestions for most open source projects. Also keep in mind that while a README can be too long and detailed, too long is better than too short. If you think your README is too long, consider utilizing another form of documentation rather than cutting out information.
+messaging/
+	Mensageria com RabbitMQ
+	• producer/ -> publicadores de mensagens
+	• consumer/ -> consumidores de mensagens (listeners)
+	• config/ -> configuração de filas, exchanges e bindings
 
-## Name
-Choose a self-explaining name for your project.
+model/ 
+	Entidades JPA - mapeamento do banco de dados
+	• Usuario -> tabela de usuários
+	• Envio -> tabela de envios
+	• Endereco -> endereços de origem/destino
 
-## Description
-Let people know what your project can do specifically. Provide context and add a link to any reference visitors might be unfamiliar with. A list of Features or a Background subsection can also be added here. If there are alternatives to your project, this is a good place to list differentiating factors.
+repository/
+	Camada de persistência - acesso ao banco de dados
+	• UsuarioRepository -> operações com usuários
+	• EnvioRepository -> operações com envios
 
-## Badges
-On some READMEs, you may see small images that convey metadata, such as whether or not all the tests are passing for the project. You can use Shields to add some to your README. Many services also have instructions for adding a badge.
+security/
+	Componentes de segurança
+	• JwtUtil -> geração e validação de tokens JWT
+	• CustomUserDetailsService -> carrega dados do usuário para autenticação
+	• SecurityFilter -> filtro customizado de segurança
 
-## Visuals
-Depending on what you are making, it can be a good idea to include screenshots or even a video (you'll frequently see GIFs rather than actual videos). Tools like ttygif can help, but check out Asciinema for a more sophisticated method.
+service/
+	Camada de negócio - regras e lógica da aplicação
+	• EnvioService -> lógica de criação e gerenciamento de envios
+	• UsuarioService -> gerenciamento de usuários
+	• AuthService -> autenticação e autorização
+	• FreteService -> cálculo de frete e integração com APIs
 
-## Installation
-Within a particular ecosystem, there may be a common way of installing things, such as using Yarn, NuGet, or Homebrew. However, consider the possibility that whoever is reading your README is a novice and would like more guidance. Listing specific steps helps remove ambiguity and gets people to using your project as quickly as possible. If it only runs in a specific context like a particular programming language version or operating system or has dependencies that have to be installed manually, also add a Requirements subsection.
+util/
+	Classes utilitárias
+	• DateUtils -> manipulação de datas
+	• ValidationUtils -> validações customizadas
+	• Constants -> constantes da aplicação
+	
+###A estrutura segue o padrão MVC, com DTOs intermediando entre Controller e Model.
 
-## Usage
-Use examples liberally, and show the expected output if you can. It's helpful to have inline the smallest example of usage that you can demonstrate, while providing links to more sophisticated examples if they are too long to reasonably include in the README.
+##Como rodar o projeto localmente
 
-## Support
-Tell people where they can go to for help. It can be any combination of an issue tracker, a chat room, an email address, etc.
+###Pré-requisitos
+- JDK 21+
+- Maven 3.8+
+- MySQL Server rodando na porta padrão (3306)
+- RabbitMQ rodando na porta padrão (5672)
 
-## Roadmap
-If you have ideas for releases in the future, it is a good idea to list them in the README.
+###Para rodar
+1. Clone o repositório:
+   ```bash
+   git clone https://gitlab.com/seuusuario/envio-rapido-api.git
+   cd envio-rapido-api
 
-## Contributing
-State if you are open to contributions and what your requirements are for accepting them.
+2. Configure o banco de dados no arquivo:
+	src/main/resources/application.properties
 
-For people who want to make changes to your project, it's helpful to have some documentation on how to get started. Perhaps there is a script that they should run or some environment variables that they need to set. Make these steps explicit. These instructions could also be useful to your future self.
+Properties:
+spring.datasource.url=jdbc:mysql://localhost:3306/envio_rapido?useSSL=false&serverTimezone=UTC
+spring.datasource.username=root
+spring.datasource.password=senha_aqui
+spring.jpa.hibernate.ddl-auto=update
+spring.jpa.show-sql=true
 
-You can also document commands to lint the code or run tests. These steps help to ensure high code quality and reduce the likelihood that the changes inadvertently break something. Having instructions for running tests is especially helpful if it requires external setup, such as starting a Selenium server for testing in a browser.
+3. Execute o projeto
 
-## Authors and acknowledgment
-Show your appreciation to those who have contributed to the project.
+4. Acesse o Swagger
+	http://localhost:8080/swagger-ui.html
+	
+##Documentação da API 
+- A API está documentada com **Swagger** (Springdoc OpenAPI).
 
-## License
-For open source projects, say how it is licensed.
+##Integrações externas
 
-## Project status
-If you have run out of energy or time for your project, put a note at the top of the README saying that development has slowed down or stopped completely. Someone may choose to fork your project or volunteer to step in as a maintainer or owner, allowing your project to keep going. You can also make an explicit request for maintainers.
+##Melhor Envio API
+- Endpoint usado: `https://sandbox.melhorenvio.com.br/api/v2/me/shipment/calculate`
+- Autenticação: Bearer Token configurado via `application.properties`
+
+##RabbitMQ
+- Fila: `fila_calculo_frete`
+- Publica mensagem de confirmação de cálculo de frete
+
+##Autor 
+- Marcelo Bianco de Carvalho
+Desenvolvedor Estagiário Java 
+email: meih@gft.com
