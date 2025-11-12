@@ -1,117 +1,112 @@
 package com.envio_rapido_api.envio_rapido_api.service;
 
-import com.envio_rapido_api.envio_rapido_api.client.MelhorEnvioClient;
-import com.envio_rapido_api.envio_rapido_api.client.MelhorEnvioRequest;
-import com.envio_rapido_api.envio_rapido_api.client.MelhorEnvioResponse;
 import com.envio_rapido_api.envio_rapido_api.dto.EnvioRequestDTO;
 import com.envio_rapido_api.envio_rapido_api.dto.EnvioResponseDTO;
 import com.envio_rapido_api.envio_rapido_api.dto.FreteResponseDTO;
 import com.envio_rapido_api.envio_rapido_api.exception.RecursoNaoEncontradoException;
-import com.envio_rapido_api.envio_rapido_api.exception.RequisicaoInvalidaException;
+import com.envio_rapido_api.envio_rapido_api.mapper.EnvioMapper;
 import com.envio_rapido_api.envio_rapido_api.model.Envio;
 import com.envio_rapido_api.envio_rapido_api.model.Usuario;
 import com.envio_rapido_api.envio_rapido_api.repository.EnvioRepository;
-import com.envio_rapido_api.envio_rapido_api.repository.UsuarioRepository;
-import org.modelmapper.ModelMapper;
-import org.springframework.beans.factory.annotation.Autowired;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 import org.springframework.stereotype.Service;
-import org.springframework.web.client.RestTemplate;
+import org.springframework.transaction.annotation.Transactional;
 
 import java.util.List;
-import java.util.Map;
-
+import java.util.stream.Collectors;
 
 @Service
 public class EnvioService {
 
+    private static final Logger logger = LoggerFactory.getLogger(EnvioService.class);
+
     private final EnvioRepository envioRepository;
-    private final UsuarioRepository usuarioRepository;
     private final FreteService freteService;
+    private final EnvioMapper envioMapper;
 
-    @Autowired
-    public EnvioService(EnvioRepository envioRepository, UsuarioRepository usuarioRepository, FreteService freteService, ModelMapper modelMapper) {
+    public EnvioService(
+            EnvioRepository envioRepository,
+            FreteService freteService,
+            EnvioMapper envioMapper
+    ) {
         this.envioRepository = envioRepository;
-        this.usuarioRepository = usuarioRepository;
         this.freteService = freteService;
-        this.modelMapper = modelMapper;
+        this.envioMapper = envioMapper;
     }
 
-    public EnvioResponseDTO toResponseDTO(Envio envio) {
-        return modelMapper.map(envio, EnvioResponseDTO.class);
-    }
+    @Transactional
+    public EnvioResponseDTO criarEnvio(EnvioRequestDTO dto) {
+        Usuario usuarioLogado = UsuarioService.getUsuarioLogado();
 
-    public Envio fromRequestDTO(EnvioRequestDTO dto) {
-        return modelMapper.map(dto, Envio.class);
-    }
+        FreteResponseDTO freteResponse = freteService.calcularFrete(dto);
 
-    private final ModelMapper modelMapper;
-
-        public EnvioResponseDTO criarEnvio(EnvioRequestDTO dto) {
-        EnvioResponseDTO response = new EnvioResponseDTO();
-
-        try {
-            Usuario usuarioLogado = UsuarioService.getUsuarioLogado();
-
-            FreteResponseDTO freteResponse = freteService.calcularFrete(dto);
-
-            if (freteResponse.getMensagem() != null && freteResponse.getMensagem().toLowerCase().contains("inválido")) {
-                response.setMensagem("CEP inválido.");
-                return response;
-            }
-
-            Envio envio = modelMapper.map(dto, Envio.class);
-            envio.setUsuario(usuarioLogado);
-            envio.setPrazoPAC(freteResponse.getFrete().getPrazoPAC());
-            envio.setValorPAC(freteResponse.getFrete().getValorPAC());
-            envio.setPrazoSEDEX(freteResponse.getFrete().getPrazoSEDEX());
-            envio.setValorSEDEX(freteResponse.getFrete().getValorSEDEX());
-
-            Envio salvo = envioRepository.save(envio);
-            response = modelMapper.map(salvo, EnvioResponseDTO.class);
-            response.setFrete(freteResponse.getFrete());
-            response.setMensagem(
-                    freteResponse.getMensagem() != null
-                            ? freteResponse.getMensagem()
-                            : "Cálculo de frete realizado com sucesso!"
-            );
-
-            return response;
-
-        } catch (Exception e) {
-            e.printStackTrace();
-            response.setMensagem("Erro ao calcular o frete: " + e.getMessage());
-            return response;
+        if (freteResponse.getMensagem() != null &&
+                freteResponse.getMensagem().toLowerCase().contains("inválido")) {
+            EnvioResponseDTO errorResponse = new EnvioResponseDTO();
+            errorResponse.setMensagem(freteResponse.getMensagem());
+            return errorResponse;
         }
+
+        Envio envio = envioMapper.toEntity(dto);
+        envio.setUsuario(usuarioLogado);
+
+        if (freteResponse.getFrete() != null) {
+            Object setValorPAC = (freteResponse.getFrete().getValorPAC());
+            Object setPrazoPAC = (freteResponse.getFrete().getPrazoPAC());
+            Object setValorSEDEX = (freteResponse.getFrete().getValorSEDEX());
+            Object setPrazoSEDEX = (freteResponse.getFrete().getPrazoSEDEX());
+
+
+        }
+
+        Envio envioSalvo = envioRepository.save(envio);
+        logger.info("Envio criado com ID: {}", envioSalvo.getId());
+
+        EnvioResponseDTO response = envioMapper.toResponseDTO(envioSalvo);
+        response.setFrete(freteResponse.getFrete());
+        response.setMensagem(freteResponse.getMensagem());
+
+        return response;
     }
 
-    public List<EnvioResponseDTO> listarEnvios () {
+    @Transactional(readOnly = true)
+    public List<EnvioResponseDTO> listarEnvios() {
         Usuario usuarioLogado = UsuarioService.getUsuarioLogado();
         List<Envio> envios = envioRepository.findByUsuario(usuarioLogado);
+
         return envios.stream()
-                .map(envio -> modelMapper.map(envio, EnvioResponseDTO.class))
-                .toList();
+                .map(envioMapper::toResponseDTO)
+                .collect(Collectors.toList());
     }
 
-    public EnvioResponseDTO listarEnvioPorId (Long id) {
-        Envio listagem = envioRepository.findById(id)
-                .orElseThrow(() -> new RecursoNaoEncontradoException("Envio não encontrado"));
-        return modelMapper.map(listagem, EnvioResponseDTO.class);
-
+    @Transactional(readOnly = true)
+    public EnvioResponseDTO listarEnvioPorId(Long id) {
+        Envio envio = buscarEnvioPorId(id);
+        return envioMapper.toResponseDTO(envio);
     }
 
+    @Transactional
     public EnvioResponseDTO atualizarEnvio(Long id, EnvioRequestDTO dto) {
-        Envio envioExistente = envioRepository.findById(id)
-                .orElseThrow(()-> new RecursoNaoEncontradoException("Envio não encontrado"));
-        modelMapper.map(dto, envioExistente);
+        Envio envioExistente = buscarEnvioPorId(id);
+
+        envioMapper.updateEntityFromDTO(dto, envioExistente);
+
         Envio envioAtualizado = envioRepository.save(envioExistente);
-        return modelMapper.map(envioAtualizado, EnvioResponseDTO.class);
+        logger.info("Envio {} atualizado", id);
+
+        return envioMapper.toResponseDTO(envioAtualizado);
     }
 
-    public void deletarEnvio (Long id){
-        Envio envioExistente = envioRepository.findById(id)
-                .orElseThrow(() -> new RecursoNaoEncontradoException("Envio não encontrado"));
-        envioRepository.delete(envioExistente);
+    @Transactional
+    public void deletarEnvio(Long id) {
+        Envio envio = buscarEnvioPorId(id);
+        envioRepository.delete(envio);
+        logger.info("Envio {} deletado", id);
     }
 
-
+    private Envio buscarEnvioPorId(Long id) {
+        return envioRepository.findById(id)
+                .orElseThrow(() -> new RecursoNaoEncontradoException("Envio não encontrado com ID: " + id));
+    }
 }

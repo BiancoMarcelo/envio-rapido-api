@@ -1,5 +1,8 @@
 package com.envio_rapido_api.envio_rapido_api.dto;
 
+import com.fasterxml.jackson.annotation.JsonInclude;
+
+@JsonInclude(JsonInclude.Include.NON_NULL)
 public class EnvioResponseDTO {
 
     private Long id;
@@ -24,6 +27,7 @@ public class EnvioResponseDTO {
         this.frete = frete;
         this.mensagem = mensagem;
     }
+
 
     public EnvioResponseDTO() {
 

@@ -15,6 +15,7 @@ import java.util.List;
 
 @RestController
 @RequestMapping("/envios")
+@CrossOrigin
 public class EnvioController {
 
     private final EnvioService envioService;
@@ -52,6 +53,33 @@ public class EnvioController {
     public ResponseEntity<EnvioResponseDTO> deletarEnvio(@PathVariable Long id) {
         envioService.deletarEnvio(id);
         return ResponseEntity.noContent().build();
+    }
+
+    @RequestMapping(method = RequestMethod.HEAD)
+    public ResponseEntity<Void> verificarEnvios() {
+        List<EnvioResponseDTO> envios = envioService.listarEnvios();
+
+        if (envios.isEmpty()) {
+            return ResponseEntity.noContent().build();
+        }
+
+        return ResponseEntity.ok()
+                .header("X-total-Count", String.valueOf(envios.size()))
+                .build();
+    }
+
+    @RequestMapping(method = RequestMethod.OPTIONS)
+    public ResponseEntity<Void> optionsEnvios() {
+        return ResponseEntity.ok()
+                .allow(
+                        org.springframework.http.HttpMethod.GET,
+                        org.springframework.http.HttpMethod.POST,
+                        org.springframework.http.HttpMethod.HEAD,
+                        org.springframework.http.HttpMethod.OPTIONS
+                )
+                .header("X-API-Version", "1.0")
+                .header("X-Resource-Description", "Coleção de envios")
+                .build();
     }
 
 

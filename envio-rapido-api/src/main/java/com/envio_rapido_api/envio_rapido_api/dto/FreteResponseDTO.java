@@ -1,6 +1,7 @@
 package com.envio_rapido_api.envio_rapido_api.dto;
 
 
+import com.fasterxml.jackson.annotation.JsonInclude;
 
 public class FreteResponseDTO {
 
@@ -10,59 +11,42 @@ public class FreteResponseDTO {
     private FreteInfo frete;
     private String mensagem;
 
+    @JsonInclude(JsonInclude.Include.NON_NULL)
     public static class FreteInfo {
-        private Double valorPAC;
-        private Integer prazoPAC;
-        private Double valorSEDEX;
-        private Integer prazoSEDEX;
-        private String erroPAC;
-        private String erroSEDEX;
+        private Object valorPAC;
+        private Object prazoPAC;
+        private Object valorSEDEX;
+        private Object prazoSEDEX;
 
-        public String getErroPAC() {
-            return erroPAC;
-        }
-
-        public void setErroPAC(String erroPAC) {
-            this.erroPAC = erroPAC;
-        }
-
-        public String getErroSEDEX() {
-            return erroSEDEX;
-        }
-
-        public void setErroSEDEX(String erroSEDEX) {
-            this.erroSEDEX = erroSEDEX;
-        }
-
-        public Double getValorPAC() {
+        public Object getValorPAC() {
             return valorPAC;
         }
 
-        public void setValorPAC(Double valorPAC) {
+        public void setValorPAC(Object valorPAC) {
             this.valorPAC = valorPAC;
         }
 
-        public Integer getPrazoPAC() {
+        public Object getPrazoPAC() {
             return prazoPAC;
         }
 
-        public void setPrazoPAC(Integer prazoPAC) {
+        public void setPrazoPAC(Object prazoPAC) {
             this.prazoPAC = prazoPAC;
         }
 
-        public Double getValorSEDEX() {
+        public Object getValorSEDEX() {
             return valorSEDEX;
         }
 
-        public void setValorSEDEX(Double valorSEDEX) {
+        public void setValorSEDEX(Object valorSEDEX) {
             this.valorSEDEX = valorSEDEX;
         }
 
-        public Integer getPrazoSEDEX() {
+        public Object getPrazoSEDEX() {
             return prazoSEDEX;
         }
 
-        public void setPrazoSEDEX(Integer prazoSEDEX) {
+        public void setPrazoSEDEX(Object prazoSEDEX) {
             this.prazoSEDEX = prazoSEDEX;
         }
     }
