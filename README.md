@@ -1,54 +1,54 @@
-#Envio Rápido API - Cadastro e Cálculo de Frete via APIs Externas
+# Envio Rápido API - Cadastro e Cálculo de Frete via APIs Externas
 
 API REST desenvolvida em Java Spring Boot, realiza o cálculo de frete utilizando a API do Melhor Envio, 
 armazenando os dados de envio e usuário em um banco de dados MySQL, com integração ao RabbitMQ
 para publicação de mensagens de confirmação de cálculo de frete.
 
 
-##Tecnologias e dependências principais
+## Tecnologias e dependências principais
 
-###Framework Principal
+### Framework Principal
 - Java: 21
 
-###Spring Framework - Starters
+### Spring Framework - Starters
 -spring-boot-starter-data-jpa: 3.5.7 - Persistência de dados com JPA/Hibernate
 -spring-boot-starter-security: 3.5.7 - Segurança e autenticação
 -spring-boot-starter-validation: 3.5.7 - Validação de dados com Bean Validation
 -spring-boot-starter-web: 3.5.7 - API REST com Spring MVC
 -spring-boot-starter-amqp: 3.5.7 - Mensageria com RabbitMQ
 
-###Segurança e Autenticação (JWT)
+### Segurança e Autenticação (JWT)
 -java-jwt (Auth0): 4.5.0 - Biblioteca para trabalhar com JWT
 -jjwt-api: 0.11.5 - API do JSON Web Token
 -jjwt-impl: 0.11.5 - Implementação do JWT
 -jjwt-jackson: 0.11.5 - Integração JWT com Jackson
 
-###Banco de Dados
+### Banco de Dados
 -mysql-connector-j: (versão gerenciada pelo Spring Boot) - Driver MySQL para produção
 -h2: (versão gerenciada pelo Spring Boot) - Banco de dados em memória para testes
 
-###Mensageria
+### Mensageria
 -amqp-client (RabbitMQ): 5.27.1 - Cliente AMQP para RabbitMQ
 
-###Utilitários
+### Utilitários
 -modelmapper: 3.2.0 - Mapeamento automático entre objetos (DTOs e Entities)
 
-###Documentação
+### Documentação
 -springdoc-openapi-starter-webmvc-ui: 2.8.13 - Geração automática de documentação OpenAPI/Swagger
 
-###Testes
+### Testes
 -spring-boot-starter-test: 3.5.7 - Ferramentas de teste (JUnit, Mockito, etc.)
 -spring-security-test: (versão gerenciada) - Testes para Spring Security
 -mockito-core: 5.12.0 - Framework de mock
 -mockito-junit-jupiter: 5.12.0 - Integração Mockito com JUnit 5
 
-###Cobertura de Código
+### Cobertura de Código
 -jacoco-maven-plugin: 0.8.11 - Análise de cobertura de testes
 
-###Desenvolvimento
+### Desenvolvimento
 -spring-boot-devtools: 3.5.7 - Hot reload e ferramentas de desenvolvimento
 
-##Arquitetura e estrutura de pacotes
+## Arquitetura e estrutura de pacotes
 
 client/
 	Integração com APIs externas (ex: API do Melhor Envio para cálculo de frete)
@@ -118,17 +118,17 @@ util/
 	• ValidationUtils -> validações customizadas
 	• Constants -> constantes da aplicação
 	
-###A estrutura segue o padrão MVC, com DTOs intermediando entre Controller e Model.
+### A estrutura segue o padrão MVC, com DTOs intermediando entre Controller e Model.
 
-##Como rodar o projeto localmente
+## Como rodar o projeto localmente
 
-###Pré-requisitos
+### Pré-requisitos
 - JDK 21+
 - Maven 3.8+
 - MySQL Server rodando na porta padrão (3306)
 - RabbitMQ rodando na porta padrão (5672)
 
-###Para rodar
+### Para rodar
 1. Clone o repositório:
    ```bash
    git clone https://gitlab.com/seuusuario/envio-rapido-api.git
@@ -149,20 +149,20 @@ spring.jpa.show-sql=true
 4. Acesse o Swagger
 	http://localhost:8080/swagger-ui.html
 	
-##Documentação da API 
+## Documentação da API 
 - A API está documentada com **Swagger** (Springdoc OpenAPI).
 
-##Integrações externas
+## Integrações externas
 
-##Melhor Envio API
+## Melhor Envio API
 - Endpoint usado: `https://sandbox.melhorenvio.com.br/api/v2/me/shipment/calculate`
 - Autenticação: Bearer Token configurado via `application.properties`
 
-##RabbitMQ
+## RabbitMQ
 - Fila: `fila_calculo_frete`
 - Publica mensagem de confirmação de cálculo de frete
 
-##Autor 
+## Autor 
 - Marcelo Bianco de Carvalho
 Desenvolvedor Estagiário Java 
 email: meih@gft.com
