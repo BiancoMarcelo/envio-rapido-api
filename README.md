@@ -148,6 +148,9 @@ spring.jpa.show-sql=true
 
 4. Acesse o Swagger
 	http://localhost:8080/swagger-ui.html
+	Crie um usuário e senha 
+	Faça a autenticação o usuário e copie o token no body response 
+	Cole o token no começo da página, em "Authorize"
 	
 ## Documentação da API 
 - A API está documentada com **Swagger** (Springdoc OpenAPI).
