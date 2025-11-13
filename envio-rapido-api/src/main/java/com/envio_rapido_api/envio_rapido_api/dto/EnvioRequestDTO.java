@@ -8,7 +8,6 @@ public class EnvioRequestDTO {
     @NotBlank(message = "O nome do remetente é obrigatório")
     private String nomeRemetente;
 
-
     private String endereco;
 
     @NotBlank(message = "O CEP de origem é obrigatório")
@@ -38,12 +37,12 @@ public class EnvioRequestDTO {
     public String getCepDestino() { return cepDestino; }
     public void setCepDestino(String cepDestino) { this.cepDestino = cepDestino; }
 
-    public double getLarguraCaixa() { return larguraCaixa; }
-    public void setLarguraCaixa(double larguraCaixa) { this.larguraCaixa = larguraCaixa; }
+    public Double getLarguraCaixa() { return larguraCaixa; }
+    public void setLarguraCaixa(Double larguraCaixa) { this.larguraCaixa = larguraCaixa; }
 
-    public double getAlturaCaixa() { return alturaCaixa; }
-    public void setAlturaCaixa(double alturaCaixa) { this.alturaCaixa = alturaCaixa; }
+    public Double getAlturaCaixa() { return alturaCaixa; }
+    public void setAlturaCaixa(Double alturaCaixa) { this.alturaCaixa = alturaCaixa; }
 
-    public double getComprimentoCaixa() { return comprimentoCaixa; }
-    public void setComprimentoCaixa(double comprimentoCaixa) { this.comprimentoCaixa = comprimentoCaixa; }
+    public Double getComprimentoCaixa() { return comprimentoCaixa; }
+    public void setComprimentoCaixa(Double comprimentoCaixa) { this.comprimentoCaixa = comprimentoCaixa; }
 }

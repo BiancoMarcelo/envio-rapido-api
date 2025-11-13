@@ -17,9 +17,9 @@ public class Envio {
     private String endereco;
     private String cepOrigem;
     private String cepDestino;
-    private double larguraCaixa;
-    private double alturaCaixa;
-    private double comprimentoCaixa;
+    private Double larguraCaixa;
+    private Double alturaCaixa;
+    private Double comprimentoCaixa;
     private Double valorPAC;
     private Integer prazoPAC;
     private Double valorSEDEX;
@@ -81,27 +81,27 @@ public class Envio {
         this.cepDestino = cepDestino;
     }
 
-    public double getLarguraCaixa() {
+    public Double getLarguraCaixa() {
         return larguraCaixa;
     }
 
-    public void setLarguraCaixa(double larguraCaixa) {
+    public void setLarguraCaixa(Double larguraCaixa) {
         this.larguraCaixa = larguraCaixa;
     }
 
-    public double getAlturaCaixa() {
+    public Double getAlturaCaixa() {
         return alturaCaixa;
     }
 
-    public void setAlturaCaixa(double alturaCaixa) {
+    public void setAlturaCaixa(Double alturaCaixa) {
         this.alturaCaixa = alturaCaixa;
     }
 
-    public double getComprimentoCaixa() {
+    public Double getComprimentoCaixa() {
         return comprimentoCaixa;
     }
 
-    public void setComprimentoCaixa(double comprimentoCaixa) {
+    public void setComprimentoCaixa(Double comprimentoCaixa) {
         this.comprimentoCaixa = comprimentoCaixa;
     }
 
