@@ -154,6 +154,7 @@ spring.jpa.show-sql=true
 	
 ## Documentação da API 
 - A API está documentada com **Swagger** (Springdoc OpenAPI).
+- URL de acesso ao Swagger: http://localhost:8080/swagger-ui/index.html
 
 ## Integrações externas
 
